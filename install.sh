@@ -88,6 +88,7 @@ echo "  /dev-init /dev-audit /dev-research /dev-plan /dev-plan-manual /dev-imple
 echo
 echo "The guard is at $TARGET/plugins/dev-guard.js. It refuses, before they run:"
 echo "  git push --force, git commit --amend, --no-verify, a push to the base branch,"
+echo "  a git command that would throw uncommitted work away,"
 echo "  gh pr merge, gh pr review --approve, gh release, gh workflow run."
 echo
 # The skills hard-code $HOME/.config/opencode/dev-lib as their fallback, because a

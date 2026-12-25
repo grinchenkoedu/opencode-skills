@@ -66,11 +66,15 @@ Then ask once: `Worktree left at <path>. Remove it?` — **never remove it witho
 
 ## This pull request
 
-!`gh pr view $ARGUMENTS --json number,title,state,author,headRefName,baseRefName,headRefOid,changedFiles 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh gh pr view --json number,title,state,author,headRefName,baseRefName,headRefOid,changedFiles <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Comments already on it:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/pr-comments.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh pr-comments.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Profile:
 

@@ -19,19 +19,21 @@
 #   - no SKILL.md mentions $ARGUMENTS outside an injection, where it would
 #     reach the model as literal text.
 #
-# $ARGUMENTS is replaced as raw unquoted text, which is how OpenCode was seen
-# to do it on 2026-09-11 (a typed path reached plan-input.sh and task-step.sh
-# whole, a sentence reached them as words). If OpenCode changes that, this
-# substitution is the line to change.
+# $ARGUMENTS is replaced as raw unquoted text, and then every !`…` is run, which is
+# how OpenCode does it (SessionPrompt.command and SHELL_REGEX, read in 1.18.20). So a
+# skill hands it over in a quoted heredoc, through args.sh, and a second pass types
+# text a shell would run or choke on. If OpenCode changes that, blocks.mjs below is
+# the place to change.
 #
-# Injections that call gh reach the network and are skipped, named as such.
-# Needs git. Exits 0 when the blocks read as they should, 1 otherwise.
+# Injections that call gh reach the network, so the first pass skips them and the
+# second gives them a stand-in gh. Needs git and node. Exits 0 when the blocks read as they should, 1 otherwise.
 
 set -u
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 skills="$root/skills"
 [ -d "$skills" ] || { printf 'no skills at %s\n' "$skills" >&2; exit 1; }
+command -v node >/dev/null 2>&1 || { printf 'injected: node is required — not installed\n' >&2; exit 1; }
 command -v git >/dev/null 2>&1 || { printf 'injected: git is required — not installed\n' >&2; exit 1; }
 
 work="$(mktemp -d)"
@@ -79,29 +81,41 @@ args_for() {
   esac
 }
 
+# blocks <SKILL.md> <typed text> — writes each command OpenCode would run to
+# $work/cmds/<n>, and prints how often $ARGUMENTS stands outside one.
+cat > "$work/blocks.mjs" <<'JS'
+import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs"
+const [file, typed, dir] = process.argv.slice(2)
+const SHELL_REGEX = /!`([^`]+)`/g
+const text = readFileSync(file, "utf8")
+console.log(text.replace(SHELL_REGEX, "").split("$ARGUMENTS").length - 1)
+rmSync(dir, { recursive: true, force: true }); mkdirSync(dir)
+const commands = [...text.replaceAll("$ARGUMENTS", () => typed).matchAll(SHELL_REGEX)]
+commands.forEach(([, command], i) => writeFileSync(`${dir}/${String(i).padStart(2, "0")}`, command))
+JS
+blocks() { node "$work/blocks.mjs" "$1" "$2" "$work/cmds"; }
+
 for skill in "$skills"/*/SKILL.md; do
   name="$(basename "$(dirname "$skill")")"
   args="$(args_for "$name")"
 
   # $ARGUMENTS outside an injection reaches the model as literal text.
-  stray="$(grep -v '^!`' "$skill" | grep -c '\$ARGUMENTS')"
+  stray="$(blocks "$skill" "$args")"
   [ "$stray" -eq 0 ] || note "$name: \$ARGUMENTS appears $stray time(s) outside an injection"
 
   block=""; ran=0
-  while IFS= read -r line; do
-    cmd="${line#\!\`}"; cmd="${cmd%\`}"
-    # An injection that starts with gh reaches the network and is skipped.
+  for file in "$work"/cmds/*; do
+    [ -f "$file" ] || continue
+    cmd="$(cat "$file")"
+    # An injection that runs gh reaches the network and is skipped.
     # pr-comments.sh calls gh too, but exits before it does in a project with
     # no remote — which is why the throwaway project must never get one.
     case "$cmd" in gh\ *|*\ gh\ *) continue ;; esac
-    cmd="${cmd//\$ARGUMENTS/$args}"
     out="$(cd "$proj" && DEV_SKILLS_LIB="$root/lib" bash -c "$cmd" 2>&1)"
     block="$block
 $out"
     ran=$((ran + 1))
-  done <<EOF
-$(grep '^!`' "$skill")
-EOF
+  done
   [ "$ran" -gt 0 ] || continue
 
   printf '%s\n' "$block" | grep -qi '^usage:' && note "$name: an injection printed a usage line — the model is handed the toolkit's problem: $(printf '%s\n' "$block" | grep -i -m1 '^usage:')"
@@ -117,6 +131,29 @@ EOF
   if [ "$name" = dev-plan ]; then
     printf '%s\n' "$block" | grep -qF "$proj" || note "dev-plan: the block does not name the project root, so the plan may land under ~"
   fi
+done
+
+# Typed text is never shell code. Each injection that takes it gets a sentence that
+# breaks a command line or runs in it, and in each shell OpenCode may use.
+mkdir -p "$work/bin"; printf '#!/bin/sh\necho "gh got: $*"\n' > "$work/bin/gh"; chmod +x "$work/bin/gh"
+for typed in "don't crash <x> \"y" 'export; touch PWNED $(touch PWNED) & touch PWNED'; do
+for skill in "$skills"/*/SKILL.md; do
+  grep -q '\$ARGUMENTS' "$skill" || continue
+  name="$(basename "$(dirname "$skill")")"
+  blocks "$skill" "$typed" >/dev/null
+  for file in $(grep -lF "$typed" "$work"/cmds/*); do
+    for sh in bash zsh; do
+      command -v "$sh" >/dev/null 2>&1 || continue
+      out="$(cd "$proj" && PATH="$work/bin:$PATH" DEV_SKILLS_LIB="$root/lib" "$sh" -c "$(cat "$file")" 2>&1)"
+      [ -e "$proj/PWNED" ] && { note "$name: typed text ran as a command in $sh: $(head -1 "$file")"; rm -f "$proj/PWNED"; }
+      printf '%s\n' "$out" | grep -qiE 'syntax error|unexpected EOF|parse error|unmatched' \
+        && note "$name: typed text broke the command in $sh: $(printf '%s\n' "$out" | head -1)"
+      case "$(cat "$file")" in *plan-input.sh*)
+        printf '%s\n' "$out" | grep -qF "$typed" || note "$name: the brief did not arrive as typed in $sh: $out" ;;
+      esac
+    done
+  done
+done
 done
 
 # dev-review names a manual plan only when it is this branch's plan. A stray

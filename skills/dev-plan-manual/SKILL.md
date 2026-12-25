@@ -55,17 +55,14 @@ Then write `<root>/.tasks/manual-<slug>.md` (root printed below; never `~`): `# 
 Never `Create:`, `Modify:` or `Test:` in a walkthrough — `steps.awk` reads those as paths — nor an unindented `<!--`, which ends the step. **No implementation**: signatures, `path:line` anchors and a pattern to follow, yes; a body you could paste, no — that is yours to write.
 
 3. Print it. Then: they write the `Red:` test first and run `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh --red <name>` — `RED PROVEN` before any code; run the profile's test and lint, **commit this step yourself**, and tick it —
-   `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/tick.sh <task-file> <n> "<what landed>"`.
-   Run it only when they say the step is done.
+   `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/tick.sh <task-file> <n> "<what landed>"`. Run it only when they say the step is done.
 4. Log it: a line in `## Session log` (keep 10), each new question in `## Q&A` as `- Q: … — A: … [answered|assumed] (<date>)` — what a new session reads after `/compact`.
 
 `Next: /dev-review` — fix what it finds **by hand**, commit, then `/dev-plan-manual <file> --continue`.
 
 ## Rules
 
-- Never write, edit or generate code, never commit. It touches only the task file and the step branch.
-- One step, one commit — yours. `branch.sh` refuses the next until it exists.
-- `/dev-implement` refuses a plan marked `**Mode:** manual` — the marker is the point.
+- Never write, edit or generate code, never commit. It touches only the task file and the step branch. One step, one commit — yours. `branch.sh` refuses the next until it exists. `/dev-implement` refuses a plan marked `**Mode:** manual` — the marker is the point.
 - Absolute paths, under the root. English.
 
 ---
@@ -74,11 +71,15 @@ Never `Create:`, `Modify:` or `Test:` in a walkthrough — `steps.awk` reads tho
 
 Root (never `~`), then the brief; its kind is on line 2:
 
-!`pwd; bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/plan-input.sh $ARGUMENTS 2>&1`
+!`pwd; bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh plan-input.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 The step, if named:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/task-step.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh task-step.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Profile:
 

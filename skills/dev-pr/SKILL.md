@@ -67,4 +67,6 @@ Profile:
 
 This branch, its base, its pull request, and the step:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/pr-info.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh pr-info.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`

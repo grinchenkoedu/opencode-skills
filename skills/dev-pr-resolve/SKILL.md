@@ -56,11 +56,15 @@ List each `<id>` (`path:line`, verdict, commit SHA or reply), the quoted `test.s
 
 ## This pull request
 
-!`gh pr view $ARGUMENTS --json number,title,state,author,headRefName,baseRefName,url 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh gh pr view --json number,title,state,author,headRefName,baseRefName,url <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Actionable comments:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/pr-comments.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh pr-comments.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Profile:
 
