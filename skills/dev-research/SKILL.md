@@ -54,4 +54,6 @@ Profile:
 
 Input / brief:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/plan-input.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh plan-input.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`

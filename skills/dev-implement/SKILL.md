@@ -64,20 +64,24 @@ Then: `Next: /dev-review`. After `/dev-pr`, the next step: `/dev-implement <task
 
 Branch:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/step-start.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh step-start.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Profile:
 
 !`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/profile.sh`
 
-Branch and working tree:
+Working tree:
 
 !`git status --short --branch 2>/dev/null | head -30`
 
-Learned notes:
+Learned:
 
 !`tail -20 .devskills/learned.md 2>/dev/null || echo "(none)"`
 
 The step:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/task-step.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh task-step.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`

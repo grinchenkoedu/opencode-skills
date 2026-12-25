@@ -17,8 +17,7 @@ Not obvious → ask now.
 
 ## Step 1 — Find the code
 
-**Shell before reading.** `wc -l` before opening a file; `sed -n 'a,bp'` for a range, never a whole file when you know the lines; `grep -rn` to locate a symbol, `gh … --json … -q` for GitHub. Read a whole file only when `wc -l` is under 300. Copy tool output; never retype it.
-Grep 2–4 distinctive terms. Read entry points and tests. **Already done?** Point at it and stop. Read profile's `standardsDoc`.
+**Shell before reading.** `wc -l` before opening a file; `sed -n 'a,bp'` for a range, never a whole file when you know the lines; `grep -rn` to locate a symbol, `gh … --json … -q` for GitHub. Read a whole file only when `wc -l` is under 300. Copy tool output; never retype it. Grep 2–4 distinctive terms. Read entry points and tests. **Already done?** Point at it and stop. Read profile's `standardsDoc`.
 
 ## Step 2 — Check the facts
 
@@ -74,7 +73,9 @@ Root — the plan goes under it, never `~`:
 
 Brief:
 
-!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/plan-input.sh $ARGUMENTS 2>&1`
+!`bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/args.sh plan-input.sh <<'_ARGS_'
+$ARGUMENTS
+_ARGS_`
 
 Profile:
 
