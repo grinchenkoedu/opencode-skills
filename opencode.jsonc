@@ -1,11 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
   // Cloud-first default; swap for any configured provider/model:
-  //   "deepseek/deepseek-chat"       (DeepSeek V4.1 Flash)
+  //   "deepseek/deepseek-flash"      (DeepSeek V4.1 Flash)
   //   "google/gemini-4-hydrogen"     (Gemini 4 Hydrogen)
-  //   "google/gemini-3.8-flash"      (Gemini 3.8 Flash)
-  //   "anthropic/claude-haiku-4-5"   (Claude Haiku)
-  //   "qwen/qwen3-coder"             (Qwen3-Coder)
+  //   "anthropic/claude-haiku-5-5"   (Claude Haiku 5.5)
+  //   "openrouter/qwen/qwen3-coder"  (Qwen3 Coder)
   "model": "google/gemini-4-hydrogen",
   // Optional local models (for local-first setups, pi-dev-skills is recommended):
   "provider": {
