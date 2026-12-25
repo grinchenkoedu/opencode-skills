@@ -135,7 +135,7 @@ To write the code yourself, use `/dev-plan-manual`: it plans the same way and wa
 
 ## What Keeps the Model on Track
 
-* **The guard** blocks risky git commands and anything that would throw away uncommitted work, repairs common argument mistakes, and refuses a call repeated without change.
+* **The guard** blocks risky git commands and anything that would throw away uncommitted work, repairs common argument mistakes, and stops a model that goes round in circles.
 * **Tests give one verdict line**, a failure shows what broke, and a new test has to fail before the code is written.
 * **A step is ticked only when it's committed**, and each step gets its own stacked branch.
 * **Review findings are checked against the files**, and dropped when the quoted code isn't there.
