@@ -67,6 +67,8 @@ for token in \
   'ci+container' \
   'compare-url' \
   'discard.js' \
+  'loops.js' \
+  'failing-runs.js' \
   'args.sh' \
   'security-sweep.sh' \
   'opencode.jsonc' \

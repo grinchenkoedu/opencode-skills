@@ -38,7 +38,13 @@ The argument mistakes local models make most:
 
 ### Loops
 
-The guard refuses the same call three times in a row, and the same `edit` twice in a row, and says to look at the file or move on. It sees only identical calls: a loop that varies between two or three commands isn't caught.
+Calls are counted per session, from the last thing you typed (`lib/loops.js`). The guard refuses:
+
+- the same call three times in a row
+- the same `edit` twice in a row
+- a short cycle: 12 calls that are only two or three different ones taking turns
+
+**The third such refusal within 40 calls ends the run**, and a notice says why. In the bench, refusing alone didn't always stop a loop. Type anything to go on.
 
 ### Hints it adds
 
@@ -46,10 +52,12 @@ The guard refuses the same call three times in a row, and the same `edit` twice 
 |---|---|---|
 | a syntax error in a JS/TS file | which block never closes, and the line its close belongs before | `lib/brackets.js` |
 | `tsc` errors | each line `tsc` names, as the file holds it now | `lib/tsc-lines.js` |
+| an `edit` whose text wasn't found | which line stops matching, and what the file has there | `lib/edit-miss.js` |
+| the fifth failing test run of a `/dev-implement` step | the offer of [`test-open.sh`](#open-tests) | `lib/failing-runs.js` |
 
 **Why?** vitest reports `Unexpected end of file` at the file's last line, and the bench's model spent 30–40 calls looking for a missing `});`.
 
-A third hint, for an `edit` whose text wasn't found (`lib/edit-miss.js`), is **not shown yet**: OpenCode doesn't run a plugin's after-hook when a tool fails.
+The missed-edit hint goes into the next request to the model, so you won't see it in the chat: OpenCode doesn't run a plugin's after-hook when a tool fails.
 
 ## What you type
 
@@ -94,7 +102,7 @@ A red record counts only on the branch it was recorded on, with its commit at or
 
 ### Open tests
 
-A model can write a test that can never pass and not see it, and a step that won't tick blocks every step after it. So `lib/test-open.sh` can record a failing test as open, **as long as the step added it**. A test that was there before can't be opened. No skill offers this to the model: you run it, or ask for it.
+A model can write a test that can never pass and not see it, and a step that won't tick blocks every step after it. So `lib/test-open.sh` can record a failing test as open, **as long as the step added it**. A test that was there before can't be opened. The guard offers it to the model once per step, on the fifth failing run. You can also run it yourself.
 
 An open test stays in and keeps failing. `test.sh` says `TEST OPEN`, the step can be committed and ticked, and `/dev-pr` still refuses until the test passes. Nothing can tell a wrong test from a real bug here, which is why it's flagged and not passed: a real bug can go on to the next step, named in its report.
 
@@ -135,7 +143,7 @@ shellcheck --severity=warning lib/*.sh install.sh evals/*.sh evals/*/*.sh
 
 | Part | Covered by |
 |---|---|
-| The guard's rules and hints | `evals/guard/cases.sh`, `evals/guard/discard.sh` |
+| The guard's rules and hints | `evals/guard/cases.sh`, `evals/guard/discard.sh`, `evals/guard/session.sh` |
 | What the model reads, typed text included | `evals/skills/injected.sh`, `evals/lib/args.sh` |
 | The size of each skill | `evals/skills/size.sh` |
 

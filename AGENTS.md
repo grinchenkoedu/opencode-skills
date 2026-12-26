@@ -25,7 +25,7 @@ When developing, updating, or debugging skills in this repository:
 
 1. **Prompt & Script Edits**:
    - Skills live in `skills/<skill-name>/SKILL.md`.
-   - Reusable scripts live in `lib/<script>.sh`, plugin in `lib/dev-guard.js` with its helpers beside it (`discard.js`, `brackets.js`, `tsc-lines.js`, `edit-miss.js`), templates in `skills/dev-init/templates/`.
+   - Reusable scripts live in `lib/<script>.sh`, plugin in `lib/dev-guard.js` with its helpers beside it (`discard.js`, `brackets.js`, `tsc-lines.js`, `edit-miss.js`, `loops.js`, `failing-runs.js`), templates in `skills/dev-init/templates/`.
 2. **Invariants to Check**:
    - **Size cap**: Run `bash evals/skills/size.sh` — every `SKILL.md` must remain under 90 lines and 5,000 bytes (description under 200 chars).
    - **Lint**: Run `shellcheck --severity=warning lib/*.sh install.sh evals/*.sh evals/*/*.sh` — 0 warnings allowed.

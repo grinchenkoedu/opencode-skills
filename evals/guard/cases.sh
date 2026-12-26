@@ -194,7 +194,7 @@ catch (e) { if (e.message.includes("already has exactly this content")) noopRefu
 if (!noopRefused) { fails++; console.log(`FAIL  ${label} no-op write was not refused`) }
 try { await hook({ tool: "write" }, { args: { filePath: noopFile, content: "new content\n" } }) }
 catch (e) { fails++; console.log(`FAIL  ${label} changed write was refused: ${e.message}`) }
-// tool.execute.after hints: brackets, tsc-lines, edit-miss
+// tool.execute.after hints: brackets, tsc-lines (a missed edit is in session.sh)
 const after = hooks["tool.execute.after"]
 if (typeof after !== "function") {
   fails++; console.log(`FAIL  ${label} tool.execute.after hook missing`)
@@ -212,11 +212,6 @@ if (typeof after !== "function") {
   await after({ tool: "bash" }, tscOut)
   if (!tscOut.output.includes("const unused = 1")) {
     fails++; console.log(`FAIL  ${label} tool.execute.after did not append tscLines: ${tscOut.output}`)
-  }
-  const editOut = { args: { filePath: noopFile, oldString: "same content\nmissing line", newString: "x" }, output: "Error: oldString not found in content" }
-  await after({ tool: "edit" }, editOut)
-  if (!editOut.output.includes("Put only the lines you change in oldString")) {
-    fails++; console.log(`FAIL  ${label} tool.execute.after did not append editMissHint: ${editOut.output}`)
   }
 }
 process.exit(fails ? 1 : 0)
