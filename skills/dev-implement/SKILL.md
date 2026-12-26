@@ -23,15 +23,15 @@ Uncommitted changes not yours → stop and ask. Resuming (`--continue`) → the 
 
 **Red first.** `Red:` names a test → write it before any production line, run `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh --red <name>`, quote `RED PROVEN`. `RED NOT PROVEN` → the test proves nothing; fix it, never build past it. `RED UNCLEAR` → make it load (missing `testScoped` → fix the profile), rerun once, report red unproven. `none`, or no `Red:` line → say so.
 
-1. Open `Modify:` paths first, at lines named. **Check before edit**: if path status or `git diff` shows the change already made, do not re-edit.
-2. Make change. Match naming, structure, comment style, line endings.
-3. Check now: `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/lint.sh <file>`; run `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh --scoped <name>` when a test covers it. Fix syntax errors before committing.
+1. Open `Modify:` paths first, at lines named. **Check before edit**: if path status or `git diff` shows the change already made, skip it.
+2. Change it. Match naming, structure, comment style, line endings.
+3. Check now: `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/lint.sh <file>`; run `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh --scoped <name>` when a test covers it. Fix syntax errors first.
 
 **A file no step line names is the signal to stop.** A **blocker** (error or failing test) → fix first, own commit, say so. Plan cannot reach goal → stop, write new steps into task file, wait. Note anything else in report; never edit. The one test: does a criterion fail without it?
 
 ## Step 3 — Prove it
 
-Run the step's `Check:` command, then:
+Run the **Commands** below, or `Check:` when there are none. Then:
 
 ```
 bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh
@@ -43,11 +43,11 @@ bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/test.sh
 
 One commit per step, in English, with every file it changed, tests included; record any unasked choice in the commit body as `Ruling: <what> — <why> — <cost if wrong>`. Moodle: bump `$plugin->version` when `classes/`, `db/`, caches or tasks changed. Lock file with manifest. Front-end sources → build.
 
-Then tick it — `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/tick.sh <task-file> <n> "<what landed> — <the RED line>"`, never by hand. `TICK refused` → commit the files it names, tick again.
+Then tick it — `bash ${DEV_SKILLS_LIB:-$HOME/.config/opencode/dev-lib}/tick.sh <task-file> <n> "<what landed> — <the RED line>"`, never by hand. `TICK refused` → fix or commit what it names, tick again.
 
 ## Step 5 — Report
 
-What landed, criteria met or not, files changed, quoted test line, what was left alone. One line at most for next run appended to `.devskills/learned.md`, then `tail -20` it back into place.
+What landed, criteria met or not, files changed, quoted test line, what was left alone. One line at most for next run added to `.devskills/learned.md`, then `tail -20` it back into place.
 
 Then: `Next: /dev-review`. After `/dev-pr`, the next step: `/dev-implement <task-file> --continue` (pre-step: `/new` or `/compact`).
 
